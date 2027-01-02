@@ -1,0 +1,136 @@
+openapi: 3.0.3
+info:
+  title: Ventas Insights API
+  description: API de ventas de un negocio ficticio de decoración (datos inventados).
+  version: 1.0.0
+paths:
+  /productos:
+    get:
+      summary: Lista los productos (RF-01)
+      responses:
+        "200":
+          description: Lista de productos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Producto"
+  /ventas:
+    post:
+      summary: Registra una venta con sus ítems (RF-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NuevaVenta"
+      responses:
+        "201":
+          description: Venta creada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VentaCreada"
+        "400":
+          description: Ítems inválidos o vacíos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Algún producto no existe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /reportes/ventas-por-mes:
+    get:
+      summary: Total vendido y cantidad de ventas por mes (RF-03)
+      responses:
+        "200":
+          description: Un elemento por mes, ordenado
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VentasMes"
+  /reportes/top-productos:
+    get:
+      summary: Productos más vendidos por cantidad (RF-04)
+      parameters:
+        - in: query
+          name: limite
+          schema:
+            type: integer
+            minimum: 1
+            default: 5
+          description: Cantidad de productos a devolver
+      responses:
+        "200":
+          description: Productos ordenados de mayor a menor cantidad vendida
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopProducto"
+        "400":
+          description: limite inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    Producto:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        nombre: { type: string, example: Almohadón nórdico }
+        categoria: { type: string, example: Living }
+        precio: { type: number, example: 10000 }
+    NuevaVenta:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [productoId, cantidad]
+            properties:
+              productoId: { type: integer, example: 1 }
+              cantidad: { type: integer, minimum: 1, example: 2 }
+    VentaCreada:
+      type: object
+      properties:
+        id: { type: integer }
+        fecha: { type: string, format: date-time }
+        total: { type: number, example: 20000 }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productoId: { type: integer }
+              cantidad: { type: integer }
+              precioUnitario: { type: number }
+    VentasMes:
+      type: object
+      properties:
+        mes: { type: string, example: "2026-01" }
+        total: { type: number, example: 55000 }
+        cantidad_ventas: { type: integer, example: 2 }
+    TopProducto:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        categoria: { type: string }
+        cantidad_vendida: { type: integer }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
