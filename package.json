@@ -7,6 +7,7 @@
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
     "test": "jest --runInBand",
+    "typecheck": "tsc --noEmit",
     "dev": "tsx watch src/server.ts"
   },
   "repository": {
