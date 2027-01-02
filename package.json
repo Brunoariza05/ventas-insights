@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
-    },
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Brunoariza05/ventas-insights.git"
